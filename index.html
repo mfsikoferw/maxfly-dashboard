@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaxFly Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: rgba(28, 28, 30, 0.6);
+            --bg-tertiary: rgba(44, 44, 46, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-tertiary: rgba(255, 255, 255, 0.4);
+            --accent-blue: #0a84ff;
+            --accent-green: #30d158;
+            --accent-orange: #ff9f0a;
+            --accent-purple: #bf5af2;
+            --accent-pink: #ff375f;
+            --accent-teal: #5ac8fa;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #0c0c0e 0%, #000000 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.47059;
+            font-weight: 400;
+            letter-spacing: -0.022em;
+            overflow-x: hidden;
+        }
+
+        /* Background ambient glow */
+        .ambient-glow {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(10, 132, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(191, 90, 242, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 48px 24px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 64px;
+            padding-top: 24px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -0.003em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 21px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: -0.021em;
+        }
+
+        /* Glass Card Component */
+        .glass-card {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.021em;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Stats */
+        .stat-value {
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -0.021em;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Service Tags */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .service-tag {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .service-tag:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        /* Film List */
+        .film-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .film-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .film-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .film-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .film-title {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .film-meta {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+
+        .rating {
+            font-size: 14px;
+            color: var(--accent-orange);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .status-waiting {
+            background: rgba(255, 159, 10, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(255, 159, 10, 0.3);
+        }
+
+        .status-production {
+            background: rgba(48, 209, 88, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(48, 209, 88, 0.3);
+        }
+
+        .status-unknown {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Series List */
+        .series-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .series-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .series-name {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .series-season {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-tertiary);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-tertiary);
+            font-size: 13px;
+        }
+
+        .last-update {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px 16px;
+            }
+            
+            h1 {
+                font-size: 32px;
+            }
+            
+            .subtitle {
+                font-size: 17px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .service-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stat-value {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">🌙</div>
+            <h1>MaxFly Dashboard</h1>
+            <p class="subtitle">Dein persönliches Entertainment Center</p>
+        </header>
+
+        <div class="grid">
+            <!-- Watchlist Stats -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, rgba(10,132,255,0.3), rgba(10,132,255,0.1));">📋</div>
+                    <div class="card-title">Watchlist</div>
+                </div>
+                <div class="stat-value">118</div>
+                <div class="stat-label">Filme auf deiner Liste</div>
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08);">
+                    <a href="https://letterboxd.com/maxfly/watchlist/" style="color: var(--accent-blue); text-decoration: none; font-size: 14px; font-weight: 500;">
+                        Auf Letterboxd öffnen →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Streaming Services -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, rgba(191,90,242,0.3), rgba(191,90,242,0.1));">📺</div>
+                    <div class="card-title">Streaming</div>
+                </div>
+                <div class="service-grid">
+                    <div class="service-tag">Disney+</div>
+                    <div class="service-tag">Netflix</div>
+                    <div class="service-tag">HBO Max</div>
+                    <div class="service-tag">WOW</div>
+                    <div class="service-tag">Prime</div>
+                    <div class="service-tag">Apple TV</div>
+                </div>
+                <div style="margin-top: 16px; font-size: 13px; color: var(--text-tertiary);">
+                    Täglicher Check auf neue Verfügbarkeiten
+                </div>
+            </div>
+
+            <!-- Recently Watched -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, rgba(48,209,88,0.3), rgba(48,209,88,0.1));">🎬</div>
+                    <div class="card-title">Zuletzt gesehen</div>
+                </div>
+                <div class="film-list">
+                    <div class="film-item">
+                        <div class="film-info">
+                            <div class="film-title">Elio</div>
+                            <div class="film-meta">2025</div>
+                        </div>
+                        <div class="rating">★★★★</div>
+                    </div>
+                    <div class="film-item">
+                        <div class="film-info">
+                            <div class="film-title">Dune</div>
+                            <div class="film-meta">2021</div>
+                        </div>
+                        <div class="rating">★★★★</div>
+                    </div>
+                    <div class="film-item">
+                        <div class="film-info">
+                            <div class="film-title">One Battle After Another</div>
+                            <div class="film-meta">2025</div>
+                        </div>
+                        <div class="rating">★★★★★</div>
+                    </div>
+                    <div class="film-item">
+                        <div class="film-info">
+                            <div class="film-title">The Roses</div>
+                            <div class="film-meta">2025</div>
+                        </div>
+                        <div class="rating">★★★★★</div>
+                    </div>
+                    <div class="film-item">
+                        <div class="film-info">
+                            <div class="film-title">Good Bye, Lenin!</div>
+                            <div class="film-meta">2003</div>
+                        </div>
+                        <div class="rating">★★★★</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Series Tracker -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, rgba(255,159,10,0.3), rgba(255,159,10,0.1));">📺</div>
+                    <div class="card-title">Serien-Tracker</div>
+                </div>
+                <div class="series-list">
+                    <div class="series-item">
+                        <div>
+                            <div class="series-name">3 Body Problem</div>
+                            <div class="series-season">Staffel 2</div>
+                        </div>
+                        <span class="status-badge status-waiting">
+                            <span class="pulse"></span>
+                            Wartet
+                        </span>
+                    </div>
+                    <div class="series-item">
+                        <div>
+                            <div class="series-name">The White Lotus</div>
+                            <div class="series-season">Staffel 4</div>
+                        </div>
+                        <span class="status-badge status-waiting">Wartet</span>
+                    </div>
+                    <div class="series-item">
+                        <div>
+                            <div class="series-name">Pluribus</div>
+                            <div class="series-season">Staffel 1</div>
+                        </div>
+                        <span class="status-badge status-waiting">Wartet</span>
+                    </div>
+                    <div class="series-item">
+                        <div>
+                            <div class="series-name">Euphoria</div>
+                            <div class="series-season">Staffel 3</div>
+                        </div>
+                        <span class="status-badge status-production">In Produktion</span>
+                    </div>
+                    <div class="series-item">
+                        <div>
+                            <div class="series-name">Wednesday</div>
+                            <div class="series-season">Staffel 3</div>
+                        </div>
+                        <span class="status-badge status-waiting">Wartet</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coming Soon -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, rgba(90,200,250,0.3), rgba(90,200,250,0.1));">🔜</div>
+                    <div class="card-title">Demnächst</div>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <div>Starttermine werden hier angezeigt,<br>sobald sie bekannt sind.</div>
+                </div>
+            </div>
+
+            <!-- Now Streaming -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, rgba(255,55,95,0.3), rgba(255,55,95,0.1));">✨</div>
+                    <div class="card-title">Jetzt verfügbar</div>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">🎉</div>
+                    <div>Filme deiner Watchlist,<br>die neu streambar sind.</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="last-update">
+                <span class="pulse"></span>
+                <span>Live-Dashboard • Täglich 9:00 Uhr aktualisiert</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Add subtle parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.ambient-glow');
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            glow.style.transform = `translate(${x}px, ${y}px)`;
+        });
+    </script>
+</body>
+</html>
